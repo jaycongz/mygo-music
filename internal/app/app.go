@@ -171,6 +171,8 @@ type route struct {
 // app is the state both windows show. Everything in it is read and changed
 // on the main thread: by the views, and by goroutines through post.
 type app struct {
+	outputs *outputs
+
 	win   *mygo.Window
 	notch *notch
 	tray  *mygo.Tray // the icon in the menu bar or notification area, while it shows
@@ -578,6 +580,7 @@ func Run() error {
 		a.setMenu()
 		a.boot()
 		a.startAgents()
+		a.configureOutputs()
 		// The notch player is macOS's, over its menu bar: elsewhere it would
 		// hang at the top of the screen as a black box.
 		if runtime.GOOS == "darwin" {
@@ -619,6 +622,7 @@ func Run() error {
 	})
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
 		a.quitting = true
+	a.stopOutputs()
 		a.settings.Volume = a.volume.Peek()
 		a.settings.save()
 		a.saveSession()

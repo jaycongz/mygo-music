@@ -567,3 +567,60 @@ func TestIcon(t *testing.T) {
 		}
 	}
 }
+
+// Rate-limited installs use the matching GitHub release asset without disclosing API credentials.
+func TestPublicReleaseFallback(t *testing.T) {
+	archive := goodArchive(t, "")
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-RateLimit-Remaining", "0")
+		w.WriteHeader(403)
+	}))
+	defer api.Close()
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			t.Error("credential sent to public page")
+		}
+		switch r.URL.Path {
+		case "/owner/repo/releases/latest":
+			http.Redirect(w, r, "/owner/repo/releases/tag/v1", 302)
+		case "/owner/repo/releases/tag/v1":
+			w.WriteHeader(200)
+		case "/owner/repo/releases/expanded_assets/v1":
+			fmt.Fprintf(w, `<a href="https://other.invalid/bad.zip"></a><a href="/owner/repo/releases/download/v1/general.zip"></a><a href="/owner/repo/releases/download/v1/%s-%s.zip"></a>`, runtime.GOOS, runtime.GOARCH)
+		case "/owner/repo/releases/download/v1/" + runtime.GOOS + "-" + runtime.GOARCH + ".zip":
+			w.Write(archive)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer web.Close()
+	oldAPI, oldWeb, oldToken := githubAPI, githubWeb, githubToken
+	defer func() { githubAPI, githubWeb, githubToken = oldAPI, oldWeb, oldToken }()
+	githubAPI, githubWeb, githubToken = api.URL, web.URL, func() string { return "test" }
+	p, err := Fetch("owner/repo", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Discard()
+	if p.Release.Version != "v1" || p.Manifest.ID != "good" {
+		t.Fatal("incorrect archive")
+	}
+}
+
+// Opt in to checking a public plugin through the release page without installing it.
+func TestLivePublicRelease(t *testing.T) {
+	if os.Getenv("MM_PUBLIC_RELEASE_TEST") == "" {
+		t.Skip()
+	}
+	rel, err := publicRelease("sogud/mygo-music-netease")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log(rel.url)
+	p, err := FetchRelease(rel, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Discard()
+	t.Log(p.Manifest.ID, p.Manifest.Version)
+}

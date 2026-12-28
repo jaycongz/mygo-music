@@ -18,8 +18,8 @@ func readFixture(t *testing.T, name string) []byte {
 }
 
 // seekLands checks that a seek to each frame plays what decoding straight
-// through has there, to within tol.
-func seekLands(t *testing.T, b []byte, ref []float32, tol float64, frames ...int64) {
+// through has there, exactly for lossless formats or above the minimum SNR for AAC.
+func seekLands(t *testing.T, b []byte, ref []float32, minDB float64, frames ...int64) {
 	t.Helper()
 	s, err := openStream(downloaded(b), 0)
 	if err != nil {
@@ -34,7 +34,22 @@ func seekLands(t *testing.T, b []byte, ref []float32, tol float64, frames ...int
 		if err != nil {
 			t.Fatal(err)
 		}
-		if d := maxDiff(buf[:n], ref[frame*2:]); d > tol {
+		if n == 0 {
+			t.Fatalf("seek to %d: no audio", frame)
+		}
+		if minDB > 0 {
+			// AAC substitutes random noise. Compare the whole window and
+			// require a better match here than one stereo frame either way.
+			score := snr(buf[:n], ref[frame*2:])
+			if !(score >= minDB) {
+				t.Errorf("seek to %d: %.2f dB", frame, score)
+			}
+			for _, near := range []int64{frame - 1, frame + 1} {
+				if near >= 0 && near*2+int64(n) <= int64(len(ref)) && snr(buf[:n], ref[near*2:]) >= score {
+					t.Errorf("seek to %d: closer to %d", frame, near)
+				}
+			}
+		} else if d := maxDiff(buf[:n], ref[frame*2:]); d > 0 {
 			t.Errorf("seek to %d: off by up to %.4f", frame, d)
 		}
 	}
@@ -86,7 +101,7 @@ func TestAACInMP4(t *testing.T) {
 		t.Errorf("%.1f dB from the source", db)
 	}
 	// Noise the encoder substituted is random each time it's decoded.
-	seekLands(t, b, got, 0.05, 0, 1, 4096, 50000, 123457)
+	seekLands(t, b, got, 20, 0, 1, 4096, 50000, 123457)
 }
 
 // An AAC .m4a cut into fragments, as a stream for DASH is, plays what the
@@ -103,7 +118,7 @@ func TestFragmentedAAC(t *testing.T) {
 	if db := snr(got[prime*2:], whole); db < 20 {
 		t.Errorf("%.1f dB from the whole file", db)
 	}
-	seekLands(t, b, got, 0.05, 0, 1, 4096, 50000, 123457)
+	seekLands(t, b, got, 20, 0, 1, 4096, 50000, 123457)
 }
 
 // AAC's packets each decode to 1024 frames, whatever its container says they
@@ -198,7 +213,7 @@ func TestADTS(t *testing.T) {
 	if int64(len(got)) != frames*2 {
 		t.Fatalf("decoded %d samples of %d", len(got), frames*2)
 	}
-	seekLands(t, b, got, 0.05, 0, 1, 4096, 50000, 123457)
+	seekLands(t, b, got, 20, 0, 1, 4096, 50000, 123457)
 
 	dl := downloaded(b)
 	dl.done = false

@@ -2,6 +2,17 @@ package i18n
 
 // zhCN is the app's text in Simplified Chinese, by its English.
 var zhCN = map[string]string{
+	"Lyric Position": "歌词位置", "Largest Gap": "自动选择最大空位", "Left / Top": "靠左 / 靠上", "Right / Bottom": "靠右 / 靠下",
+	"Lyric Width": "歌词宽度", "Standard Width": "标准", "Compact Width": "紧凑", "Wide Layout": "宽屏",
+	"Second Line": "第二行", "Translation or Next Line": "优先译文，其次下一句", "Upcoming Line": "下一句歌词", "Song and Artist": "歌名和歌手", "Single Line": "仅显示单行",
+	"Hover Controls": "悬停播放控制", "Hover over the album cover to open playback controls.": "鼠标停在专辑封面上时弹出播放控制面板。",
+	"Lyrics & Devices": "歌词与设备",
+	"Open API":         "开放 API",
+	"Allow devices on your private network to read playback and lyrics over HTTP. Keep the link private.": "允许局域网设备通过 HTTP 读取播放信息和歌词。链接含密钥，请勿公开。",
+	"Copy API Link":  "复制 API 链接",
+	"Taskbar Lyrics": "任务栏歌词",
+	"Show the current line in free space on the primary taskbar. Hide it when space runs out.": "在主任务栏的空白区域显示当前歌词，空间不足时自动隐藏。",
+	"No private IPv4 address":      "未找到局域网 IPv4 地址",
 	"%.1f GB used":                 "已用 %.1f GB",
 	"%d MB used":                   "已用 %d MB",
 	"%d albums":                    "%d 张专辑",

@@ -83,7 +83,14 @@ type settings struct {
 	AppIcon string `json:"appIcon"`
 	// CacheMB is how many megabytes the songs kept on disk may take; 0
 	// keeps none.
-	CacheMB int `json:"cacheMB"`
+	CacheMB          int    `json:"cacheMB"`
+	OpenAPI          bool   `json:"openAPI"`
+	APIKey           string `json:"apiKey,omitempty"`
+	TaskbarSide      int    `json:"taskbarSide,omitempty"`
+	TaskbarWidth     int    `json:"taskbarWidth,omitempty"`
+	TaskbarLine      int    `json:"taskbarLine,omitempty"`
+	HideTaskbarPanel bool   `json:"hideTaskbarPanel,omitempty"`
+	TaskbarLyrics    bool   `json:"taskbarLyrics"`
 	// Agents lets coding agents, as Claude Code, see and change what plays,
 	// over MCP (agents.go).
 	Agents bool `json:"agents"`
@@ -94,7 +101,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{Language: i18n.System, NotchActivity: true, Quality: "high", Appearance: "system", Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, Agents: true}
+	return settings{TaskbarLine: 1, Language: i18n.System, NotchActivity: true, Quality: "high", Appearance: "system", Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, Agents: true}
 }
 
 func settingsPath() (string, error) {

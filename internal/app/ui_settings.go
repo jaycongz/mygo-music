@@ -639,6 +639,42 @@ func (a *app) settingsSections(p palette) []settingsSection {
 		add("podcasts", T("Podcasts"), iconPodcast, func(row settingsRow, block settingsBlock) { a.captionSettings(row) })
 	}
 
+	add("devices", T("Lyrics & Devices"), iconTerminal, func(row settingsRow, block settingsBlock) {
+		row(T("Open API"), T("Allow devices on your private network to read playback and lyrics over HTTP. Keep the link private."), func() {
+			settingsSwitch("open-api", T("Open API"), func() bool { a.settingsRev.Get(); return s.OpenAPI }, nil, func(v bool) { s.OpenAPI = v; a.configureOutputs(); a.changed() })
+		})
+		block(T("Copy API Link"), func() {
+			ui.DynamicOn(func() bool { a.settingsRev.Get(); return s.OpenAPI }, func(on bool) {
+				if !on {
+					return
+				}
+				ui.Row().Style(style.Padding(14), style.Align(style.Center), style.Gap(10)).Children(func() {
+					ui.Text(func() string { a.settingsRev.Get(); return a.apiStatus() }).Style(style.Grow(1), style.FontSize(13), style.TextColor(p.muted))
+					ui.Button(T("Copy API Link")).OnClick(func() {
+						if o := a.outputs; o != nil && o.link != "" {
+							_ = copyText(o.link)
+						}
+					})
+				})
+			})
+		})
+		if runtime.GOOS == "windows" {
+			row(T("Taskbar Lyrics"), T("Show the current line in free space on the primary taskbar. Hide it when space runs out."), func() {
+				settingsSwitch("taskbar-lyrics", T("Taskbar Lyrics"), func() bool { a.settingsRev.Get(); return s.TaskbarLyrics }, nil, func(v bool) { s.TaskbarLyrics = v; a.changeTaskbar() })
+			})
+			picker := func(key, label string, value *int, labels ...string) {
+				row(label, "", func() {
+					choice(key, label, labels, func() int { a.settingsRev.Get(); return min(max(*value, 0), len(labels)-1) }, func(i int) { *value = i; a.changeTaskbar() })
+				})
+			}
+			picker("bar-side", T("Lyric Position"), &s.TaskbarSide, T("Largest Gap"), T("Left / Top"), T("Right / Bottom"))
+			picker("bar-width", T("Lyric Width"), &s.TaskbarWidth, T("Standard Width"), T("Compact Width"), T("Wide Layout"))
+			picker("bar-line", T("Second Line"), &s.TaskbarLine, T("Translation or Next Line"), T("Upcoming Line"), T("Song and Artist"), T("Single Line"))
+			row(T("Hover Controls"), T("Hover over the album cover to open playback controls."), func() {
+				settingsSwitch("bar-controls", T("Hover Controls"), func() bool { a.settingsRev.Get(); return !s.HideTaskbarPanel }, nil, func(v bool) { s.HideTaskbarPanel = !v; a.changeTaskbar() })
+			})
+		}
+	})
 	add("agents", T("Coding Agents"), iconTerminal, func(row settingsRow, block settingsBlock) {
 		a.agentSettings(p, row, block)
 	})

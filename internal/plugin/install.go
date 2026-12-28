@@ -210,7 +210,10 @@ func githubGet(path string, out any) (status int, err error) {
 	case http.StatusNotFound:
 		return res.StatusCode, nil
 	case http.StatusForbidden, http.StatusTooManyRequests:
-		return res.StatusCode, errors.New("GitHub says to slow down; try again in a while")
+		if res.StatusCode == http.StatusTooManyRequests || res.Header.Get("X-RateLimit-Remaining") == "0" || res.Header.Get("Retry-After") != "" {
+			return res.StatusCode, errRateLimited
+		}
+		return res.StatusCode, fmt.Errorf("GitHub answered %s", res.Status)
 	}
 	return res.StatusCode, fmt.Errorf("GitHub answered %s", res.Status)
 }
@@ -227,6 +230,9 @@ func Latest(repo string) (*Release, error) {
 		} `json:"assets"`
 	}
 	status, err := githubGet("/repos/"+repo+"/releases/latest", &rel)
+	if errors.Is(err, errRateLimited) {
+		return publicRelease(repo)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -250,6 +256,9 @@ func Latest(repo string) (*Release, error) {
 		SHA string `json:"sha"`
 	}
 	status, err = githubGet("/repos/"+repo+"/commits/HEAD", &commit)
+	if errors.Is(err, errRateLimited) {
+		return publicRelease(repo)
+	}
 	if err != nil {
 		return nil, err
 	}
