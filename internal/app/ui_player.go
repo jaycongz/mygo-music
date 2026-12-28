@@ -501,7 +501,8 @@ func (a *app) playerBar() {
 	// narrower, the middle gives up to 140 DIPs, and what plays keeps room
 	// for its cover, some of its title and its heart.
 	const controls = 3*32 + 2*4 // lyrics, queue and the speaker
-	ui.Row().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(playerBarHeight), style.Padding(0, 20, 0, 20), style.Gap(20), style.Align(style.Center)).Children(func() {
+	// Claim presses in the gaps between controls before they hit the page underneath.
+	ui.Row().OnPointer(func(ui.PointerEvent) {}).Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(playerBarHeight), style.Padding(0, 20, 0, 20), style.Gap(20), style.Align(style.Center)).Children(func() {
 		// What plays.
 		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(150)).Children(func() {
 			ui.DynamicOn(a.ps.track.Get, func(tr *music.Track) {
