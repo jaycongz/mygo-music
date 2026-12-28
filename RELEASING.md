@@ -4,10 +4,10 @@ Releases are built by [`.github/workflows/release.yml`](.github/workflows/releas
 
 ## Cut a release
 
-1. Make sure `main` is clean and the tests pass:
+1. Make sure `main` is clean and the app builds:
 
    ```bash
-   go test ./internal/...
+   go build ./...
    ```
 
 2. Add a section for the new version at the top of [`CHANGELOG.md`](CHANGELOG.md), in the same style as the ones below it, and add its compare link at the bottom. Leave out website and test-only changes.

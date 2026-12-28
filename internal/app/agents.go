@@ -187,7 +187,7 @@ func ServeMCP() error {
 	log.SetPrefix("mygo-music mcp: ")
 	if fi, err := os.Stdin.Stat(); err == nil && fi.Mode()&os.ModeCharDevice != 0 {
 		exe, args := agentCommand()
-		fmt.Fprintf(os.Stderr, "This is MyGo Music's MCP server, for coding agents: it speaks MCP on stdin and stdout.\nAdd it to an agent rather than running it here, as with:\n\n  claude mcp add mygo-music -- %s\n\n", shellQuote(exe, args))
+		fmt.Fprintf(os.Stderr, "This is MeGo Music's MCP server, for coding agents: it speaks MCP on stdin and stdout.\nAdd it to an agent rather than running it here, as with:\n\n  claude mcp add mygo-music -- %s\n\n", shellQuote(exe, args))
 	}
 	b := &mcp.Bridge{
 		Dial: func() (io.ReadWriteCloser, error) {
@@ -195,7 +195,7 @@ func ServeMCP() error {
 		},
 		Launch:      launchApp,
 		Wait:        30 * time.Second,
-		Unreachable: "Couldn't reach MyGo Music. Open it, and check that it's up to date.",
+		Unreachable: "Couldn't reach MeGo Music. Open it, and check that it's up to date.",
 	}
 	return b.Serve(context.Background(), agentServerDesc(), struct {
 		io.Reader

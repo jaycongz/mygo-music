@@ -21,7 +21,8 @@ const github = async (path: string): Promise<Response> => {
 }
 
 async function latestRelease() {
-  const res = await github('/repos/egoist/mygo-music/releases/latest')
+  const res = await github('/repos/jaycongz/mygo-music/releases/latest')
+  if (res.status === 404) return { tag_name: '', published_at: '', assets: [] }
   if (!res.ok) throw new Error(`fetching the latest release: GitHub answered ${res.status}`)
   const r = await res.json()
   return {

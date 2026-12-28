@@ -11,8 +11,8 @@
 # quit first.
 set -euo pipefail
 
-name="MyGo Music"
-id="dev.egoist.mygomusic"
+name="MeGo Music"
+id="com.jaycongz.megomusic"
 release=0 songs=0
 for arg in "$@"; do
 	case "$arg" in

@@ -173,7 +173,7 @@ const features: Feature[] = [
     icon: 'terminal',
     title: ['The DJ of your coding agent', '编程智能体的 DJ'],
     body: [
-      'Ask Claude Code, Codex, Cursor or any agent that speaks MCP to put something on, queue a song, read the lyrics or make a playlist, without leaving the terminal. Add MyGo Music to them in one click from Settings, and it starts by itself when they need it.',
+      'Ask Claude Code, Codex, Cursor or any agent that speaks MCP to put something on, queue a song, read the lyrics or make a playlist, without leaving the terminal. Add MeGo Music to them in one click from Settings, and it starts by itself when they need it.',
       '让 Claude Code、Codex、Cursor 或任何支持 MCP 的智能体帮你放歌、排队、看歌词、建歌单，不用离开终端。在设置里一键添加，智能体需要时它会自己启动。',
     ],
     full: true,
@@ -255,7 +255,7 @@ function Files() {
 function AgentSession() {
   const t = useT()
   return (
-    <div class="agent-session" role="img" aria-label={t('A coding agent playing music in MyGo Music', '编程智能体在 MyGo Music 里放歌')}>
+    <div class="agent-session" role="img" aria-label={t('A coding agent playing music in MeGo Music', '编程智能体在 MeGo Music 里放歌')}>
       <div class="agent-bar" aria-hidden="true">
         <i />
         <i />

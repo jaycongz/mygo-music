@@ -246,7 +246,7 @@ func installError(err error) string {
 		return T("There's no such public repository on GitHub")
 	}
 	if needs, ok := errors.AsType[*plugin.NeedsNewerApp](err); ok {
-		return Tf("%s needs MyGo Music %s or later. Update MyGo Music first.", needs.Plugin, needs.Version)
+		return Tf("%s needs MeGo Music %s or later. Update MeGo Music first.", needs.Plugin, needs.Version)
 	}
 	return err.Error()
 }

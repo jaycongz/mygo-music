@@ -1,4 +1,8 @@
-# MyGo Music
+# MeGo Music
+
+<img src="resources/icon.png" width="96" alt="MeGo Music">
+
+Fork of [MyGo Music](https://github.com/egoist/mygo-music) with embedded Windows taskbar lyrics, hover controls, a playback queue and a read-only [ESP32 playback API](examples/esp32_lyrics/README.md).
 
 A native desktop music player written in Go with [MyGo](https://github.com/egoist/mygo), no WebView. It plays your local files out of the box, and everything else comes from plugins.
 
@@ -20,24 +24,23 @@ A native desktop music player written in Go with [MyGo](https://github.com/egois
 ```bash
 go tool mygo dev     # run in development
 go tool mygo build   # package into build/
-go test ./internal/...
 ```
 
 ## Coding agents
 
-Ask Claude Code, Codex, Cursor or any agent that speaks [MCP](https://modelcontextprotocol.io) to put something on while you work, play a song next, tell you about the song playing, or make a playlist. **Settings > Coding Agents** adds MyGo Music to Claude Code, Codex, Cursor and VS Code with a click, and shows which agents are connected and what they did lately. Turned off there, agents can do nothing.
+Ask Claude Code, Codex, Cursor or any agent that speaks [MCP](https://modelcontextprotocol.io) to put something on while you work, play a song next, tell you about the song playing, or make a playlist. **Settings > Coding Agents** adds MeGo Music to Claude Code, Codex, Cursor and VS Code with a click, and shows which agents are connected and what they did lately. Turned off there, agents can do nothing.
 
 The server is the app's own executable, run with `mcp`. To add it by hand:
 
 ```bash
-claude mcp add --scope user mygo-music -- "/Applications/MyGo Music.app/Contents/MacOS/MyGo Music" mcp
-codex mcp add mygo-music -- "/Applications/MyGo Music.app/Contents/MacOS/MyGo Music" mcp
+claude mcp add --scope user mygo-music -- "/Applications/MeGo Music.app/Contents/MacOS/MeGo Music" mcp
+codex mcp add mygo-music -- "/Applications/MeGo Music.app/Contents/MacOS/MeGo Music" mcp
 ```
 
 ```json
 {
   "mcpServers": {
-    "mygo-music": { "command": "/Applications/MyGo Music.app/Contents/MacOS/MyGo Music", "args": ["mcp"] }
+    "mygo-music": { "command": "/Applications/MeGo Music.app/Contents/MacOS/MeGo Music", "args": ["mcp"] }
   }
 }
 ```
@@ -159,7 +162,7 @@ Of the `playlists`, those with `mine` are the listener's own, listed under My Pl
 
 `icon` is a picture of the plugin in its folder, a square PNG, JPEG or WebP at least 120 pixels across, which the Plugins page shows on its card. Without one, a plugin installed from GitHub shows its owner's picture there, and one from this computer the first letter of its name.
 
-`minAppVersion` is the oldest version of MyGo Music the plugin works with. An older one won't install it, and says to update first. Versions before 0.1.8 don't read it.
+`minAppVersion` is the oldest version of MeGo Music the plugin works with. An older one won't install it, and says to update first. Versions before 0.1.8 don't read it.
 
 ### Setting controls
 

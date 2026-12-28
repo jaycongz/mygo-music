@@ -102,12 +102,14 @@ export function Download() {
               }
             />
           </h1>
-          <p class="fine download-version">
-            {t(
-              `Version ${release.tag_name.replace(/^v/, '')} · Released ${day(release.published_at, 'en')}`,
-              `版本 ${release.tag_name.replace(/^v/, '')} · 发布于 ${day(release.published_at, 'zh')}`,
-            )}
-          </p>
+          <Show when={release.tag_name} fallback={<a href={repo}>{t('Build from source', '从源码构建')}</a>}>
+            <p class="fine download-version">
+              {t(
+                `Version ${release.tag_name.replace(/^v/, '')} · Released ${day(release.published_at, 'en')}`,
+                `版本 ${release.tag_name.replace(/^v/, '')} · 发布于 ${day(release.published_at, 'zh')}`,
+              )}
+            </p>
+          </Show>
         </div>
 
         <div class="platforms">
@@ -127,7 +129,7 @@ export function Download() {
                       <a
                         class="build"
                         classList={{ primary: b.primary }}
-                        href={asset(b)?.browser_download_url ?? `${repo}/releases/tag/${release.tag_name}`}
+                        href={asset(b)?.browser_download_url ?? `${repo}/releases`}
                       >
                         <Icon name="download" size={16} />
                         <span class="build-label">{t(...b.label)}</span>

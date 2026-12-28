@@ -198,7 +198,7 @@ type app struct {
 	captions  captionState    // the episode playing's captions, and the model they take
 	agents    agentState      // the coding agents connected, and what they did
 	installer pluginInstaller // installing and updating plugins
-	// agentSetups are which coding agents have MyGo Music, for the settings.
+	// agentSetups are which coding agents have MeGo Music, for the settings.
 	agentSetups agentSetups
 	community communityState  // the plugins others made, for the Plugins page
 	// links are the app's links opened before its window was made, macOS
@@ -301,10 +301,6 @@ type app struct {
 	restored     bool   // playback picked up where it was left
 	savedSession string // the session as last kept
 	sessionDue   bool   // a save of the session is due
-
-	// postFn, if set, takes what post would run on the main thread, as in
-	// tests, which have no window.
-	postFn func(func())
 }
 
 // newApp initializes an app with all its reactive signals and scroll states.
@@ -371,12 +367,8 @@ func newApp() *app {
 	return a
 }
 
-// post runs fn on the main thread. Without a window, as in tests, it drops fn.
+// post runs fn on the main thread. Without a window it drops fn.
 func (a *app) post(fn func()) {
-	if a.postFn != nil {
-		a.postFn(fn)
-		return
-	}
 	if a.win == nil {
 		return
 	}
@@ -384,11 +376,6 @@ func (a *app) post(fn func()) {
 		fn()
 	})
 }
-
-func (a *app) redraw() {}
-
-// shotHook, when set, drives the app to check its design.
-var shotHook func(a *app)
 
 func (a *app) showMain() {
 	if a.win != nil {
@@ -602,9 +589,6 @@ func Run() error {
 			a.openLink(link)
 		}
 		a.links = nil
-		if shotHook != nil {
-			shotHook(a)
-		}
 		// Closing the window hides it: music plays on, and the Dock icon
 		// or the tray's brings it back. A Linux desktop without a tray
 		// has neither, so there closing it quits.

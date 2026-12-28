@@ -13,7 +13,6 @@ func (a *app) setMenu() {
 	run := func(fn func()) func(*mygo.MenuItem, *mygo.Window) {
 		return func(*mygo.MenuItem, *mygo.Window) {
 			fn()
-			a.redraw()
 		}
 	}
 	name := mygo.App.Name()

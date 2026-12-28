@@ -91,7 +91,7 @@ func init() {
 }
 func (b *taskbar) makeWindow() {
 	b.win = mygo.NewWindow(mygo.WindowOptions{
-		Title: "MyGo Lyrics", Width: 320, Height: 42, Hidden: true, DisableFocus: true, DisableShadow: true,
+		Title: "MeGo Lyrics", Width: 320, Height: 42, Hidden: true, DisableFocus: true, DisableShadow: true,
 		Frameless: true, SkipTaskbar: true, Transparent: true,
 		Content: ui.View(func() {
 			ui.Current().Root().Style(style.Background(style.Transparent))
@@ -223,7 +223,7 @@ func (b *taskbar) panelView() {
 
 func (b *taskbar) showPanel(dpi int) {
 	if b.panel == nil || b.panel.IsDestroyed() {
-		b.panel = mygo.NewWindow(mygo.WindowOptions{Title: "MyGo Music Controls", Width: 292, Height: panelHeight, Hidden: true, DisableFocus: true, DisableShadow: true, Frameless: true, AlwaysOnTop: true, SkipTaskbar: true, Transparent: true, Content: ui.View(b.panelView)})
+		b.panel = mygo.NewWindow(mygo.WindowOptions{Title: "MeGo Music Controls", Width: 292, Height: panelHeight, Hidden: true, DisableFocus: true, DisableShadow: true, Frameless: true, AlwaysOnTop: true, SkipTaskbar: true, Transparent: true, Content: ui.View(b.panelView)})
 	}
 	b.panelDPI = dpi
 	b.positionPanel()

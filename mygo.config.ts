@@ -2,18 +2,17 @@
 // Bun, of the command running. The development app (`mygo dev`) opens links of a
 // scheme of its own, for the installed app to keep mygo-music:// links.
 export default ({ command }: { command: string }) => ({
-  name: "MyGo Music",
-  identifier: "dev.egoist.music",
-  slug: "mygo-music",
+  name: "MeGo Music",
+  identifier: "com.jaycongz.megomusic",
+  slug: "mego-music",
   version: "0.1.27",
   out: "build",
   urlSchemes: [command === "dev" ? "mygo-music-dev" : "mygo-music"],
   updates: {
     publicKey: "WzJsOGNIuf6mcEqo5ff8jub+NoQQOEk4JXreLPYjgyQ=",
-    github: "egoist/mygo-music",
+    github: "jaycongz/mygo-music",
   },
   macos: {
-    icon: "icon/AppIcon.icon",
     minimumSystemVersion: "13.0",
     signingIdentity: "Developer ID Application: xinyu zeng (GJE9R5VE87)",
     notarize: { keychainProfile: "notary" },

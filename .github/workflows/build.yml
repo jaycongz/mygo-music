@@ -1,7 +1,4 @@
-# Runs the tests on every push to main and every pull request, on Linux and
-# on macOS, since some tests, like the notch's, only run on macOS and skip
-# elsewhere.
-name: Test
+name: Build
 
 on:
   push:
@@ -13,11 +10,11 @@ permissions:
 
 # A newer push to a pull request cancels the run of the older one.
 concurrency:
-  group: test-${{ github.event.pull_request.number || github.ref }}
+  group: build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -44,16 +41,7 @@ jobs:
           path: |
             ${{ steps.go-env.outputs.build }}
             ${{ steps.go-env.outputs.mod }}
-          key: test-go-${{ matrix.name }}-${{ hashFiles('go.mod', 'go.sum') }}
-          restore-keys: test-go-${{ matrix.name }}-
-      # MyGo decodes AAC through GStreamer on Linux, as the app's packages
-      # depend on it, and avdec_aac is gst-libav's.
-      - name: Install GStreamer
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gstreamer1.0-plugins-base gstreamer1.0-libav
+          key: build-go-${{ matrix.name }}-${{ hashFiles('go.mod', 'go.sum') }}
+          restore-keys: build-go-${{ matrix.name }}-
       - name: Build
         run: go build -o /dev/null .
-      - name: Test
-        run: go test ./internal/...

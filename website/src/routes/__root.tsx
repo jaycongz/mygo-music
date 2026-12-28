@@ -19,7 +19,7 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary' },
     ],
     links: [
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/icon.png', type: 'image/png' },
       { rel: 'apple-touch-icon', href: '/icon.png' },
       { rel: 'stylesheet', href: css },
     ],
