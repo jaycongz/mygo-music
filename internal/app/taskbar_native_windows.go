@@ -163,9 +163,9 @@ func taskbarInk(r image.Rectangle) barInk {
 	return inkFor(0)
 }
 
-func panelBounds(r image.Rectangle, dpi int, display image.Rectangle) image.Rectangle {
+func panelBounds(r image.Rectangle, dpi int, display image.Rectangle, height int) image.Rectangle {
 	scale := func(n int) int { return n * dpi / 96 }
-	w, h, g := scale(292), scale(panelHeight), scale(10)
+	w, h, g := scale(292), scale(height), scale(10)
 	x, y := r.Min.X, r.Min.Y-h-g
 	if y < display.Min.Y {
 		y = r.Max.Y + g
@@ -178,6 +178,7 @@ func (b *taskbar) hidePanel() {
 	if b.panelVisible {
 		b.panel.Hide()
 		b.panelVisible = false
+		b.queueOpen.Set(false)
 	}
 	b.lastHover = time.Time{}
 }

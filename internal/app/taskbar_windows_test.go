@@ -100,7 +100,7 @@ func TestBarCaption(t *testing.T) {
 func TestTaskbarHover(t *testing.T) {
 	b := taskbar{area: image.Rect(100, 1000, 760, 1063)}
 	now := time.Unix(1, 0)
-	panel := panelBounds(b.area, 144, image.Rect(0, 0, 1920, 1080))
+	panel := panelBounds(b.area, 144, image.Rect(0, 0, 1920, 1080), panelHeight)
 	if b.wantsPanel(image.Pt(320, 1020), panel, 144, now) {
 		t.Fatal("text triggered panel")
 	}
@@ -257,7 +257,7 @@ func TestTaskbarLineGaps(t *testing.T) {
 	}
 }
 
-// The panel heart follows the current track and the queue opens the player's playlist.
+// The panel heart follows the current track and the queue lets listeners switch tracks without opening the main window.
 func TestTaskbarPanelActions(t *testing.T) {
 	a := newTestApp()
 	calls := make(chan bool, 2)
@@ -265,7 +265,7 @@ func TestTaskbarPanelActions(t *testing.T) {
 	a.account = &music.Account{ID: "1"}
 	a.pl.Cue([]music.Track{song("7", "first"), song("8", "next")})
 	b := newBar(a)
-	tt := ui.NewTester(b.panelView, 292, panelHeight)
+	tt := ui.NewTester(b.panelView, 292, panelHeight+queueHeight)
 	settled(tt)
 	if err := tt.Click("Like"); err != nil {
 		t.Fatal(err)
@@ -284,7 +284,39 @@ func TestTaskbarPanelActions(t *testing.T) {
 	if err := tt.Click("Queue"); err != nil {
 		t.Fatal(err)
 	}
-	if a.npPane.Peek() != paneQueue || !a.nowPlaying.Peek() {
-		t.Fatal("queue did not open")
+	settled(tt)
+	if !b.queueOpen.Peek() || a.nowPlaying.Peek() {
+		t.Fatal("queue did not stay in panel")
 	}
+	if err := tt.Click("next"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if a.pl.Current().ID != "8" || a.nowPlaying.Peek() {
+		t.Fatal("panel did not switch tracks")
+	}
+	if err := tt.Click("Close"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if b.queueOpen.Peek() {
+		t.Fatal("queue did not close")
+	}
+}
+
+// Render the expanded panel with enough songs to exercise scrolling.
+func TestTaskbarQueueFrame(t *testing.T) {
+	dir := framesDir(t)
+	a := newTestApp()
+	a.pl.Cue([]music.Track{song("1", "街角的灯", "MyGo Music"), song("2", "清晨", "小岛"), song("3", "落日与晚风", "夏天"), song("4", "山间", "林"), song("5", "远处的海", "蓝")})
+	a.pl.Hold(65 * time.Second)
+	b := newBar(a)
+	b.ink.Set(inkFor(0xffffff))
+	b.queueOpen.Set(true)
+	b.song.Set(barText{"街角的灯", "MyGo Music"})
+	b.pos.Set(a.pl.Position())
+	b.duration.Set(a.pl.Duration())
+	tt := ui.NewTester(b.panelView, 292, panelHeight+queueHeight)
+	settled(tt)
+	saveFrame(t, dir, "panel-queue.png", tt.Image())
 }

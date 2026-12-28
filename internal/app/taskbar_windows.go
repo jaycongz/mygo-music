@@ -3,6 +3,7 @@ package app
 import (
 	"image"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"syscall"
@@ -20,6 +21,7 @@ import (
 )
 
 const panelHeight = 140
+const queueHeight = 218
 
 type barLayout struct {
 	side, width, line int
@@ -35,6 +37,8 @@ type taskbar struct {
 	host, style, exStyle uintptr
 	panel                *mygo.Window
 	panelVisible         bool
+	queueOpen            *ui.Signal[bool]
+	panelDPI             int
 	lastHover            time.Time
 	ink                  *ui.Signal[barInk]
 	line                 *ui.Signal[*lyrics.Line]
@@ -73,7 +77,7 @@ func (l barLayout) caption(p playbackInfo) barText {
 
 func newBar(a *app) *taskbar {
 	s := a.settings
-	return &taskbar{a: a, layout: barLayout{s.TaskbarSide, s.TaskbarWidth, s.TaskbarLine, !s.HideTaskbarPanel},
+	return &taskbar{a: a, queueOpen: ui.NewSignal(false), layout: barLayout{s.TaskbarSide, s.TaskbarWidth, s.TaskbarLine, !s.HideTaskbarPanel},
 		vertical: ui.NewSignal(false), ink: ui.NewSignal(inkFor(0)), line: ui.NewSignal[*lyrics.Line](nil),
 		pos: ui.NewSignal(time.Duration(0)), duration: ui.NewSignal(time.Duration(0)), song: ui.NewSignal(barText{}), text: ui.NewSignal(barText{}), done: make(chan struct{})}
 }
@@ -172,6 +176,7 @@ func (b *taskbar) panelView() {
 		bg = style.RGB(246, 248, 251)
 	}
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(16), style.Padding(10, 18), style.Gap(5), style.Background(bg)).Children(func() {
+		ui.Show(b.queueOpen.Get, func() { b.queueView(fg, muted) })
 		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(12)).Children(func() {
 			b.art(a, 48)
 			ui.Column().Style(style.Grow(1), style.Shrink(1), style.MinWidth(0), style.Gap(3)).Children(func() {
@@ -210,10 +215,7 @@ func (b *taskbar) panelView() {
 				if a.pl.Current() == nil {
 					return
 				}
-				b.hidePanel()
-				a.npPane.Set(paneQueue)
-				a.nowPlaying.Set(true)
-				a.showMain()
+				b.toggleQueue()
 			})
 		})
 	})
@@ -223,13 +225,30 @@ func (b *taskbar) showPanel(dpi int) {
 	if b.panel == nil || b.panel.IsDestroyed() {
 		b.panel = mygo.NewWindow(mygo.WindowOptions{Title: "MyGo Music Controls", Width: 292, Height: panelHeight, Hidden: true, DisableFocus: true, DisableShadow: true, Frameless: true, AlwaysOnTop: true, SkipTaskbar: true, Transparent: true, Content: ui.View(b.panelView)})
 	}
+	b.panelDPI = dpi
+	b.positionPanel()
+	b.panel.ShowInactive()
+	b.panelVisible = true
+}
+
+func (b *taskbar) toggleQueue() {
+	b.queueOpen.Set(!b.queueOpen.Peek())
+	if b.panelVisible {
+		b.positionPanel()
+	}
+}
+
+func (b *taskbar) positionPanel() {
+	dpi := b.panelDPI
 	metrics := shellUser.NewProc("GetSystemMetrics")
 	w, _, _ := metrics.Call(0)
 	h, _, _ := metrics.Call(1)
-	r := panelBounds(b.area, dpi, image.Rect(0, 0, int(w), int(h)))
+	height := panelHeight
+	if b.queueOpen.Peek() {
+		height += queueHeight
+	}
+	r := panelBounds(b.area, dpi, image.Rect(0, 0, int(w), int(h)), height)
 	setPos.Call(b.panel.NativeHandle(), ^uintptr(0), uintptr(r.Min.X), uintptr(r.Min.Y), uintptr(r.Dx()), uintptr(r.Dy()), noChanging|noActivate)
-	b.panel.ShowInactive()
-	b.panelVisible = true
 }
 
 func (b *taskbar) close() {
@@ -563,4 +582,53 @@ func sweepEdge(words []lyrics.Word, edges []float32, pos time.Duration) float32 
 	}
 	t := float32(pos-start) / float32(end-start)
 	return edges[i] + (edges[i+1]-edges[i])*t
+}
+
+// The taskbar owns its list and scroll position independently of Now Playing.
+func (b *taskbar) queueView(fg, muted style.Color) {
+	a := b.a
+	ui.Column().Style(style.Height(queueHeight-5), style.Width(style.Fill), style.NoShrink(true), style.Gap(3)).Children(func() {
+		ui.Row().Style(style.Align(style.Center), style.Width(style.Fill)).Children(func() {
+			ui.Text(T("Queue")).Style(style.FontSize(14), style.FontWeight(650), style.TextColor(fg), style.Grow(1))
+			iconButton(iconX, 13, muted, T("Close")).OnClick(b.toggleQueue)
+		})
+		ui.DynamicOn(a.ps.queueRev.Get, func(_ int) {
+			order, at := a.pl.PlayOrder()
+			rows := ui.NewMemoFunc(func() []int { return order }, slices.Equal)
+			list := ui.List(rows, func(i int) int { return i }, func(i int, _ ui.ListRow) {
+				tracks := a.pl.Queue()
+				if i < 0 || i >= len(tracks) {
+					return
+				}
+				tr := tracks[i]
+				current := at >= 0 && at < len(order) && order[at] == i
+				bg := style.Transparent
+				if current {
+					bg = fg.Alpha(0.11)
+				}
+				row := ui.ButtonBase().Key(i).Label(tr.Name).Disabled(tr.Unavailable).Style(style.Height(44), style.Align(style.Center), style.Padding(0, 8), style.Gap(8), style.Radius(7), style.Background(bg), style.Hover(style.Background(fg.Alpha(0.15))))
+				if tr.Unavailable {
+					row.Style(style.Opacity(0.45))
+				}
+				row.Children(func() {
+					if current {
+						ui.Icon(iconNote).Style(style.Width(14), style.Height(14), style.TextColor(fg))
+					}
+					ui.Column().Style(style.Grow(1), style.Shrink(1), style.MinWidth(0)).Children(func() {
+						ui.Text(tr.Name).Style(style.TextColor(fg), style.FontWeight(600), style.FontSize(13), style.MaxLines(1))
+						ui.Text(tr.ArtistNames()).Style(style.TextColor(muted), style.FontSize(11), style.MaxLines(1))
+					})
+					ui.Text(clock(tr.Length())).Style(style.FontSize(11), style.TextColor(muted))
+				})
+				row.OnClick(func() {
+					if !current && !tr.Unavailable {
+						a.pl.Jump(i)
+					}
+				})
+			}).RowHeight(44).Style(style.Grow(1), style.MinHeight(0))
+			if at >= 0 && at < len(order) {
+				list.ScrollTo(at, style.Center)
+			}
+		})
+	})
 }
